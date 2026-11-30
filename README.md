@@ -37,7 +37,7 @@ Two of these are outright upgrades over tmux, not just parity.
 ## Install
 
 ```
-git clone <this repo> ~/tmux-max-for-rex
+git clone https://github.com/zach-is-my-name/tmux-max-for-rex.git ~/tmux-max-for-rex
 cd ~/tmux-max-for-rex && ./install.sh
 ```
 
@@ -101,3 +101,7 @@ Rex names keys logically: `ctrl`, `alt`, `cmd`, `shift`. `alt` is Option with Re
 ## tmux side
 
 The same Alt-P and Alt-C keys for tmux, if you still run it elsewhere, are in `tmux/clipboard.conf`.
+
+## License
+
+MIT.
