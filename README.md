@@ -1,11 +1,15 @@
 # tmux-max for Rex
 
-A [Rex](https://www.superlogical.com/rex) config for people coming from tmux (and Ghostty). Keep the best of Rex; bring your muscle memory, your window and pane abstractions, and your minimalist navigation with you.
+A [Rex](https://www.superlogical.com/rex) config for people coming from tmux (and Ghostty). Keep the best of Rex, including two things tmux cannot match, native speed and real scrollback; bring your muscle memory, your window and pane abstractions, and your minimalist navigation with you.
 
 **Status: daily driver, not finished.** It runs the author's day on Rex for Mac preview.37 with server preview.25 (late November 2026). Some of it works around app behaviour that may change, so expect to tune it on your machine. With Rex's MCP server and the `rex` skill installed, your LLM can read this config and Rex's own docs and adjust it for you.
 
 ## What you keep from Rex
 
+Two of these are outright upgrades over tmux, not just parity.
+
+- **Native speed.** Rex draws its panes itself; there is no tmux screen being redrawn inside another terminal. Splits, resizes, zooms and scrolling feel immediate.
+- **Real scrollback.** You scroll the live terminal in place (Alt-U/D, Alt-Y/E, Ctrl-U/D/Y/E) and search it in copy mode; nothing is capped by a copy buffer or a history-limit, and no mode has to be entered to look back.
 - Sessions live on the Rex server. They survive app restarts and are reachable from Rex's other clients.
 - Native floating panes. The zoom and the popup picker are built on them.
 - Rex's vi copy mode (prefix Esc or Alt-Esc), prompt jumps, line and half-page scrolling.
