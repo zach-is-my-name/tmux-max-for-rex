@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Print Claude Code's last reply, exactly as written, from the session
+# transcript: the newest .jsonl under ~/.claude/projects for this directory
+# (or, with -a, across every project). Pipe it: cclast | pbcopy
+set -euo pipefail
+export PATH="/opt/homebrew/bin:/usr/bin:/bin:$PATH"
+export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+root="$HOME/.claude/projects"
+if [[ ${1:-} == "-a" ]]; then
+  dir="$root"
+else
+  dir="$root/$(pwd | sed 's#/#-#g')"
+  [[ -d $dir ]] || dir="$root"
+fi
+file=$(ls -t "$dir"/*.jsonl "$dir"/*/*.jsonl 2>/dev/null | head -1) || true
+[[ -n ${file:-} ]] || { echo "cclast: no transcript under $dir" >&2; exit 1; }
+jq -rs '[ .[] | select(.type=="assistant") | [.message.content[]? | select(.type=="text") | .text] | select(length > 0) | join("\n") ] | last' "$file"

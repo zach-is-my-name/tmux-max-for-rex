@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Rejoin text copied off a terminal screen that Claude Code hard-wrapped.
+
+Reads stdin, writes stdout. Claude Code renders a reply as "⏺ " plus the text,
+wraps it at the pane width, and indents every continuation line by two
+spaces, so a screen copy carries those breaks as real newlines. This strips
+the marker and the hanging indent, and joins consecutive lines of a paragraph
+back together. Blank lines, bullets, numbered items, headings, quotes, table
+rows and fenced code blocks keep their own lines.
+
+    pbpaste | unwrap | pbcopy
+"""
+import re
+import sys
+
+# Bullets, numbered items, headings, quotes, markdown table rows, and the
+# box-drawing rows Claude Code draws tables with (U+2500..U+257F).
+STARTERS = re.compile(r"^(?:[-*•]\s|\d+[.)]\s|#{1,6}\s|>\s?|\||[\u2500-\u257f])")
+BULLET = re.compile(r"^(?:[-*•]\s|\d+[.)]\s)")
+
+
+def main() -> None:
+    # Bytes in, bytes out: the callers may run with no locale set.
+    raw = sys.stdin.buffer.read().decode("utf-8", "replace").splitlines()
+    # Drop the leading "⏺ " marker and one level of hanging indent.
+    lines = []
+    for line in raw:
+        line = line.rstrip()
+        if line.startswith("⏺ "):
+            line = line[2:]
+        elif line.startswith("  "):
+            line = line[2:]
+        lines.append(line)
+
+    out: list[str] = []
+    in_fence = False
+    joinable = False  # the previous output line can take a continuation
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            out.append(stripped)
+            in_fence = not in_fence
+            joinable = False
+            continue
+        if in_fence:
+            out.append(line)
+            continue
+        if stripped == "":
+            out.append("")
+            joinable = False
+            continue
+        if STARTERS.match(stripped):
+            out.append(stripped)
+            # Bullets and numbered items wrap too; tables, headings, quotes don't.
+            joinable = bool(BULLET.match(stripped))
+            continue
+        if joinable and out and out[-1] != "":
+            out[-1] = out[-1] + " " + stripped
+        else:
+            out.append(stripped)
+            joinable = True
+    sys.stdout.buffer.write(("\n".join(out).rstrip("\n") + "\n").encode("utf-8"))
+
+
+if __name__ == "__main__":
+    main()
